@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Spark checkpoints (auto-generated)
+data/checkpoints/
+
+# Data files (auto-generated at runtime)
+data/blocklist.json
+data/rate_limits.json
+data/audit_log.jsonl
+
+# Analytics output (regenerable)
+analytics/output/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

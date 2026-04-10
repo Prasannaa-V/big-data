@@ -1,0 +1,2 @@
+v1
+{"path":"file:///opt/spark-app/data/data_lake/raw_events/part-00000-de9ef92e-41ac-4560-a920-588b49f5d091-c000.snappy.parquet","size":4263,"isDir":false,"modificationTime":1775720752195,"blockReplication":1,"blockSize":33554432,"action":"add"}

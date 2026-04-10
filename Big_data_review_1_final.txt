@@ -1,0 +1,903 @@
+BIG DATA ANALYTICS (BITE411L)
+
+“Autonomous Cyber-Defense System: Real-Time
+Intrusion Detection and Auto-Mitigation”
+Review 1
+Slot: B2+TB2
+Class No: VL2025260502137
+Submitted by
+Prasannaa V
+
+23BIT0041
+
+Yajunesh M R
+
+23BIT0399
+
+Prashaanth Raj J M
+
+23BIT0173
+
+Submitted to
+Dr. G.N. Vivekananda
+Associate Professor
+Department of Information Technology
+School of Computer Science Engineering and Information Systems
+Winter 2025-26
+
+Table of Contents
+
+S.No.
+
+Contents
+
+Page No.
+
+Abstract
+
+-
+
+1
+
+Introduction
+
+1
+
+2
+
+Literature Survey
+
+2
+
+3
+
+Objectives
+
+6
+
+4
+
+Software & Hardware Requirements
+
+8
+
+5
+
+Design
+
+10
+
+6
+
+References
+
+12
+
+ABSTRACT
+In today’s digital environments, systems continuously generate large volumes of security data such
+as authentication logs, web access records, and firewall or intrusion detection system (IDS) events.
+Although this data contains early indicators of cyber-attacks, many existing security solutions still
+rely on offline analysis and manual investigation. As a result, there is often a significant delay between
+detecting an attack and responding to it, allowing attackers to continue their activity and potentially
+cause serious damage.
+
+This project presents an Autonomous Cyber-Defense System designed to perform real-time intrusion
+detection and automated mitigation using Apache Kafka and Apache Spark. Apache Kafka is used as
+a scalable and reliable streaming platform to collect and distribute security events in real time, while
+Spark Structured Streaming processes these events continuously. The system extracts time-windowbased features such as repeated login failures from the same IP address, unusually high request rates,
+and abnormal error patterns. Intrusions are identified primarily using explainable rule-based detection
+logic, with optional anomaly scoring to handle uncertain cases.
+
+Once a suspicious activity is detected, the system automatically generates alerts and mitigation
+commands, which are consumed by a mitigation service. This service applies predefined response
+actions such as blocking an IP address or applying rate limits, and records all actions in an audit log
+for traceability. The proposed system is designed to handle high-velocity data streams, supporting
+tens of thousands of events per second with low detection latency. Experimental evaluation using
+synthetic attack scenarios and labeled datasets aims to achieve high detection accuracy while
+significantly reducing detection and response time compared to manual monitoring approaches.
+
+1.INTRODUCTION
+1.1 Problem Statement
+In many organizations, security logs such as login attempts, firewall records, web requests,
+and IDS alerts are either stored for later batch analysis or monitored manually by
+administrators. This delayed processing approach creates a significant gap between detecting
+a threat and responding to it. Attackers can exploit this delay to perform brute-force attacks,
+scanning, denial-of-service attempts, or unauthorized access before defensive measures are
+applied. Furthermore, the continuous growth in the volume and velocity of security events
+makes it difficult for traditional monitoring systems to efficiently process, correlate, and
+analyze data in real time. As a result, organizations struggle to maintain proactive security
+and often rely on reactive measures after damage has occurred.
+
+1.2 Motivation
+The rapid increase in cyber threats and the growing complexity of modern network
+infrastructures demand faster and smarter security solutions. Manual monitoring and delayed
+analysis are no longer sufficient in environments where thousands of events are generated
+every second. There is a strong need for a system that can continuously ingest streaming data,
+detect suspicious behavior as it occurs, and respond automatically without human
+intervention. An autonomous cyber-defense approach reduces response time, minimizes the
+window of opportunity for attackers, and enhances overall system reliability. By integrating
+real-time detection with automatic mitigation, organizations can strengthen their defensive
+capabilities and reduce operational burden on security teams.
+
+1.3 Scope
+The scope of this project is to design and implement a real-time intrusion detection and automitigation system using Apache Kafka for data ingestion and Apache Spark Structured
+Streaming for continuous processing. The system focuses on collecting large-scale security
+event streams, applying time-window-based detection rules to identify suspicious patterns,
+and generating alerts for potential threats. Upon detection, the system automatically triggers
+mitigation actions such as blocking malicious IP addresses or updating security rules. The
+project emphasizes scalability, real-time analytics, and automation, demonstrating a complete
+detect, analyze, and respond pipeline suitable for modern high-volume network
+environments.
+
+1
+
+2. LITERATURE SURVEY
+S.
+No.
+
+Paper title &
+year
+
+1
+
+Intrusion
+Detection with
+Machine
+Learning
+Using
+Open-Source
+Datasets, 2021
+
+2
+
+Improvising
+Processing of
+Huge Real
+Time Data
+Combining
+Apache Kafka
+and Apache
+Spark, 2019
+
+3
+
+A Scalable
+Approach
+Using Spark in
+Cloud for
+Host-based
+Intrusion
+Detection,
+2021 (v2
+2022)
+
+4
+
+Real-Time
+Data
+Streaming and
+Processing
+Using Apache
+Kafka and
+Apache Spark,
+
+Techniques used
+
+Challenges
+addressed
+
+Research gaps
+
+Supervised ML (e.g., treebased models) on public
+IDS datasets
+(NSL-KDD/UNSW-NB15
+); feature engineering and
+comparative evaluation.
+
+Improves
+detection
+accuracy vs
+classic
+signatures;
+handles diverse
+attack types in
+benchmark
+datasets.
+
+Focuses on batch
+ML, not real-time
+Spark/Kafka
+streaming; no
+automated
+mitigation or
+deployment
+pipeline.
+
+Kafka for ingestion, Spark
+Streaming for real-time
+processing; micro-batch
+model; simple analytics
+pipeline.
+
+Handles highvelocity streams
+more efficiently
+than traditional
+RDBMS-centric
+pipelines;
+improves
+latency and
+scalability.
+
+No security/IDSspecific logic;
+lacks anomaly
+detection models
+and automated
+response; limited
+evaluation on
+security
+workloads.
+
+Host-based IDS using
+Spark for parallel
+processing; ML-based
+anomaly detection; cloud
+deployment.
+
+Addresses
+scalability of
+host logs
+analysis;
+reduces training
+and detection
+time for large
+log volumes.
+
+No Kafka-based
+ingestion;
+mitigation actions
+not automated;
+limited discussion
+on model drift and
+online learning.
+
+Kafka topics for event
+streams, Spark Streaming
+for transformation;
+window operations; basic
+ETL and aggregation.
+
+Demonstrates
+end-to-end realtime pipeline
+and reduced
+processing
+delay vs batch
+systems.
+
+Security use cases
+not explored; no
+IDS or threat
+analytics; no autoremediation loop
+or SOAR-style
+integration.
+
+2
+
+S.
+No.
+
+Paper title &
+year
+
+Techniques used
+
+Challenges
+addressed
+
+Research gaps
+
+5
+
+Kafka-based
+Intrusion
+Detection
+System, 2020
+
+Kafka for distributed log
+collection; stream
+processing for IDS alerts;
+integrates traditional IDS
+outputs.
+
+Tackles
+centralization of
+IDS events and
+scalable
+delivery;
+improves
+throughput and
+decoupling of
+components.
+
+Limited advanced
+ML/analytics;
+mitigation actions
+still manual; does
+not deeply
+leverage Spark for
+heavy analytics.
+
+6
+
+Performance
+Evaluation of
+Intrusion
+Detection
+Streaming
+Transactions
+Using Apache
+Kafka and
+Spark
+Streaming,
+2019
+
+Kafka + Spark Streaming
+IDS, throughput analysis
+
+Real-time
+processing
+efficiency
+
+No auto-mitigation
+component
+
+7
+
+An Efficient
+Real Time
+Intrusion
+Detection
+System for Big
+Data
+Environments,
+2023
+
+Big-data-oriented IDS,
+often with Spark-based
+parallelism; ML
+classification and feature
+selection for attacks.
+
+Handles volume
+and variety of
+network data;
+improves
+detection
+accuracy in
+large-scale
+environments.
+
+Kafka integration
+and end-to-end
+streaming pipeline
+often not fully
+detailed; mitigation
+loop and
+SIEM/SOAR
+integration
+missing.
+
+8
+
+SM1544:
+Anomaly
+Detection for
+Network
+Traffic Using
+Streaming
+Analytics
+
+Streaming analytics,
+statistical/ML-based
+anomaly detection; sliding
+windows over network
+traffic.
+
+Detects
+anomalies in
+near real time;
+addresses
+dynamic
+behavior in
+network flows.
+
+Concrete
+Spark/Kafka
+implementation
+details are limited;
+no automated
+mitigation strategy;
+evaluation may be
+
+2020
+
+3
+
+S.
+No.
+
+Paper title &
+year
+
+Challenges
+addressed
+
+Techniques used
+
+(Sensors and
+Materials),
+2022
+Toward
+Robust
+Security
+Orchestration
+and
+Automated
+Response in
+SOCs, 2025
+
+Research gaps
+
+on limited datasets.
+
+SOAR automation &
+orchestration
+
+Conceptual
+mitigation and
+automation
+challenges
+
+Not tied to
+Kafka/Spark
+streaming pipeline
+
+10
+
+Real-Time
+Data
+Streaming
+with Spark and
+Kafka, 2025
+
+Joint use of Kafka
+producers/consumers and
+Spark (Structured)
+Streaming; design patterns
+for streaming apps.
+
+Explores
+integration
+issues
+(back-pressure,
+fault tolerance)
+in Spark–Kafka
+pipelines;
+improves
+reliability of
+real-time
+processing.
+
+Focus is generic
+streaming; does
+not specialize on
+cyber-defense; no
+dedicated IDS
+models or automitigation policies.
+
+11
+
+Distributed
+Intrusion
+Detection
+System using
+Kafka and
+Spark
+Streaming,
+2025
+
+Distributed Kafka + Spark
+IDS architecture
+
+Scalability +
+low-latency IDS
+
+Mitigation
+automation is not
+implemented
+
+12
+
+A Real-time
+Detection
+Framework
+Using Kafka
+and Spark,
+2024
+
+Kafka for ingesting event
+streams; Spark Streaming
+for real-time classification;
+possibly ML-based
+detection.
+
+Provides
+generic realtime detection
+architecture
+with scalable
+messaging and
+processing.
+
+Application to
+cyber intrusions is
+only partially
+explored;
+auto-mitigation
+and feedback loop
+not fully
+
+9
+
+4
+
+S.
+No.
+
+Paper title &
+year
+
+Challenges
+addressed
+
+Techniques used
+
+Research gaps
+developed.
+
+13
+
+End-to-end
+Attack
+Detection
+Based on ML
+and Spark,
+2023
+
+14
+
+A Unified
+Framework for
+Real-Time
+Intrusion
+Detection and
+Response in
+Streaming
+Environments,
+2025
+
+15
+
+Apache Hive
+and Spark in
+Cybersecurity
+Analytics: A
+Critical Study,
+2025
+
+Spark-based ML pipeline
+for attack detection;
+feature extraction and
+model training at scale.
+
+Tackles end-toend workflow
+from data
+preprocessing to
+detection;
+improves
+processing
+throughput.
+
+Kafka ingestion
+and streaming
+deployment
+sometimes treated
+briefly; mitigation
+is alert-centric;
+little focus on
+closed-loop cyberdefense.
+
+Streaming framework for
+IDS and response; may use
+Kafka-like brokers and
+stream analytics; rule/MLbased detection plus
+response logic.
+
+Attempts to
+unify detection
+and response,
+moving towards
+autonomous
+defense;
+addresses
+latency between
+detection and
+action.
+
+Spark/Kafka
+combo may not be
+deeply optimized;
+limited discussion
+on learning-based
+policy for
+mitigation;
+scalability
+evaluation might
+be constrained.
+
+Spark and Hive for
+cybersecurity data
+analytics; batch and nearreal-time analytics, threathunting queries.
+
+Addresses big
+data
+management
+and analysis for
+cyber logs and
+alerts; evaluates
+Spark’s
+suitability for
+security
+analytics.
+
+Kafka streaming
+and full real-time
+pipeline not
+central; IDS and
+auto-mitigation not
+primary focus;
+little on
+online/continuous
+learning.
+
+5
+
+3. OBJECTIVES
+The objectives of this project are formulated based on the limitations identified in existing
+systems, such as batch or offline intrusion detection without a real-time processing pipeline,
+Kafka–Spark implementations that are generic rather than security-focused, and the absence
+of automated mitigation and proper auditability in most intrusion detection workflows. The
+following objectives aim to address these gaps by designing a scalable, real-time, and
+autonomous cyber-defense framework.
+
+3.1 Develop a Real-Time Security Event Ingestion Pipeline
+The first objective is to design and implement a real-time streaming ingestion layer using
+Apache Kafka. This layer continuously collects security-related events such as login
+activities, web access logs, firewall and IDS alerts, network flow summaries, or simulated
+security telemetry. Events are organized into well-defined Kafka topics to ensure structured
+data flow, scalability, and decoupling between data producers and consumers. The ingestion
+pipeline must handle high event throughput while ensuring reliability and ordered event
+delivery.
+
+3.2 Implement Real-Time Stream Processing and Feature
+Extraction
+The second objective is to build a Spark Structured Streaming application that consumes data
+from Kafka topics and performs continuous processing. The system parses and normalizes
+incoming security logs into a consistent format and computes time-window-based features for
+analysis. Examples include failed login attempts per IP within a time window, request rate
+per client, bursts of HTTP 404 or 5xx errors, and repeated access to sensitive endpoints.
+These derived features enable effective detection of suspicious patterns in near real time.
+
+3.3 Perform Real-Time Intrusion Detection Using Explainable
+Logic
+The third objective is to implement real-time intrusion detection using transparent and
+explainable detection mechanisms. This includes rule-based detection using thresholds and
+sliding or tumbling time windows to identify known attack patterns such as brute-force login
+attempts, scanning behavior, or abnormal traffic spikes. Additionally, where feasible,
+optional machine learning–based techniques such as classification or anomaly detection using
+open datasets may be integrated to improve detection coverage and adaptability. The focus
+remains on maintaining interpretability of detection outcomes.
+
+3.4 Build a Closed-Loop Auto-Mitigation Mechanism
+Another key objective is to implement an automated response system that forms a closedloop defense cycle. Once a threat is detected, the system should immediately trigger
+predefined mitigation actions such as adding a malicious IP address to a blocklist, applying
+
+6
+
+rate limits, or initiating containment measures. This automation minimizes human
+dependency and significantly reduces response time, ensuring that detection is directly linked
+to corrective action.
+
+3.5 Introduce Response Playbooks and Audit Logging
+The project also aims to define simple response playbooks that map detected attack types to
+corresponding mitigation actions, similar to basic SOAR principles. In addition, the system
+must maintain a detailed audit trail by logging alerts, mitigation commands, execution results,
+timestamps, and reasons for success or failure. This ensures traceability, accountability, and
+support for reporting, compliance, and post-incident forensic analysis.
+
+3.6 Ensure Fault Tolerance and Reliability
+To guarantee operational stability, the system must incorporate reliability mechanisms within
+the streaming architecture. This includes Kafka message replay capability, Spark
+checkpointing, and controlled consumer offset management. These mechanisms help prevent
+data loss, allow recovery from failures, and support reprocessing of historical data when
+needed for investigation or system improvement.
+
+3.7 Evaluate System Performance and Detection Effectiveness
+Finally, the system will be evaluated using measurable performance and detection metrics.
+Performance evaluation includes throughput in terms of events processed per second, end-toend latency from event generation to alert or mitigation action, and system stability under
+burst loads. Detection effectiveness will be assessed using labeled test data or controlled
+attack simulations, measuring metrics such as precision, recall, and overall alert accuracy to
+validate the reliability of the intrusion detection pipeline.
+
+7
+
+4. SOFTWARE & HARDWARE
+REQUIREMENTS
+4.1 Software Requirements
+4.1.1 Streaming and Processing Tools
+The system is built using Apache Kafka and Apache Spark as its core streaming components.
+Apache Kafka functions as the real-time data ingestion and messaging layer, enabling reliable
+buffering and decoupling between producers and consumers. Security events are organized
+into structured topics such as security_events for incoming logs, alerts for detected intrusions,
+mitigation_actions for response commands, and audit_log for maintaining execution trace
+records. Kafka’s partitioning and consumer group mechanisms provide scalability and
+parallel processing capabilities.
+Apache Spark Structured Streaming is used for continuous stream processing and analytics. It
+performs filtering, window-based aggregations, and stateful computations on incoming event
+streams. Python 3.x is used as the primary development language for implementing the event
+producer, the Spark streaming job using PySpark, and the mitigation consumer responsible
+for executing response actions.
+4.1.2 Development and Execution Environment
+Docker and Docker Compose are recommended for containerized deployment of Kafka,
+Spark, and supporting services. This ensures consistent configuration and reproducibility
+across development and demonstration environments. An Integrated Development
+Environment such as VS Code, IntelliJ IDEA, or PyCharm may be used for coding and
+debugging. Git is required for version control and project tracking. Command-line utilities
+are necessary for managing containers, executing services, and monitoring logs during
+runtime.
+4.1.3 Optional Software Components
+For storing alerts and audit logs, databases such as MongoDB or PostgreSQL may be
+integrated. Alternatively, structured CSV or JSON file storage can be used for lightweight
+implementations. For visualization and monitoring, tools such as Grafana and Prometheus
+may be incorporated to display alert statistics, system performance metrics, and operational
+dashboards. A simple web-based dashboard can also be developed for real-time monitoring
+of detected intrusions and mitigation outcomes.
+
+8
+
+4.2 Data and Input Requirements
+4.2.1 Synthetic Data Generation
+The primary data input consists of a synthetic security event generator that produces
+structured JSON events representing both normal user behavior and simulated attack
+scenarios. This approach allows controlled evaluation of detection rules, performance
+benchmarking, and systematic validation of mitigation logic under different traffic
+conditions.
+4.2.2 Optional Dataset Integration
+For advanced experimentation or machine learning evaluation, publicly available intrusion
+detection datasets such as NSL-KDD, UNSW-NB15, or CICIDS-style datasets may be used.
+These datasets must be preprocessed and converted into streaming-compatible formats before
+being injected into Kafka topics for analysis.
+
+4.3 Hardware Requirements
+4.3.1 Minimum Requirements
+For local development and testing, the system requires a minimum of a 4-core processor, 8
+GB RAM (16 GB recommended for smoother execution), and 20–30 GB of available storage
+space. The operating system may be Windows with WSL, Linux, or macOS. Reliable
+network connectivity is necessary for downloading dependencies and managing containerized
+services.
+4.3.2 Recommended Configuration
+For stable execution of Docker, Kafka, and Spark simultaneously, a configuration with 6–8
+CPU cores, 16 GB RAM, and SSD storage is recommended. Increased memory and faster
+storage improve processing efficiency, reduce latency, and enhance overall system stability
+during high-volume streaming operations.
+
+9
+
+5. DESIGN
+
+5.1 Security Data Sources
+This module represents the origin of all security-related data processed by the system. It
+includes authentication logs, web server access logs, firewall or IDS logs, and synthetic
+security events generated for controlled testing and evaluation. These sources capture both
+legitimate user activity and malicious behavior such as repeated login failures, abnormal
+request bursts, scanning attempts, or unusual access to sensitive resources. The module
+ensures continuous generation of structured security telemetry, forming the foundation for
+real-time monitoring and analysis within the streaming pipeline.
+
+5.2 Producers
+The producer module prepares security data before it enters the streaming infrastructure. Raw
+logs or generated events are parsed, cleaned, validated, and transformed into a consistent
+JSON format to maintain a uniform schema across heterogeneous data sources. After
+normalization, the formatted events are published to the Apache Kafka cluster using producer
+clients. This module acts as a bridge between raw system logs and the distributed streaming
+platform, ensuring reliable and structured data flow into the processing layer.
+
+5.3 Apache Kafka
+Apache Kafka functions as the central event streaming backbone of the architecture. It
+decouples producers from downstream consumers and enables reliable, scalable, and faulttolerant data transmission. The system uses four main Kafka topics: security_events for raw
+or normalized incoming data, alerts for detected intrusion notifications, mitigation_actions for
+automated response commands, and audit_log for recording mitigation outcomes and
+
+10
+
+execution status. Kafka supports high-throughput ingestion, message durability, partitionbased scalability, and replay capability for debugging or forensic investigations.
+
+5.4 Spark Structured Streaming
+This module serves as the core analytics and detection engine. Spark Structured Streaming
+continuously consumes data from the security_events topic and processes it in near real time.
+The module performs stream ingestion, schema enforcement, and feature extraction using
+time-window-based aggregations such as event frequency, request rates, and burst detection.
+Intrusion detection is implemented using rule-based logic and, where applicable, optional
+machine learning models for enhanced coverage. When suspicious activity is identified, the
+system generates alerts and corresponding mitigation commands, which are published back to
+Kafka topics for further action.
+
+5.5 Mitigation Service
+The mitigation service is responsible for executing automated responses triggered by the
+detection engine. It consumes messages from the mitigation_actions topic and applies
+predefined response playbooks that map specific attack types to suitable countermeasures.
+Upon receiving a command, the service performs the required action, such as initiating an IP
+block or applying rate limits, and records the outcome. The execution status, including
+timestamps and success or failure details, is forwarded to the audit_log topic, ensuring
+transparency and accountability.
+
+5.6 Enforcement Layer
+The enforcement layer represents the point where mitigation actions are actually applied
+within the environment. Depending on deployment constraints and permissions, this may
+involve updating a blocklist file, modifying firewall configurations, or enforcing rate-limiting
+policies. In demonstration environments, mitigation may be simulated while still reflecting
+realistic cyber-defense workflows. This layer ensures that detected threats are contained
+promptly, reducing their potential impact on the system.
+
+5.7 Monitoring and Storage
+The monitoring and storage module provides operational visibility and long-term traceability.
+It consumes data from the alerts and audit_log topics to present detected intrusions and
+mitigation outcomes through dashboards, logs, or command-line interfaces. Alerts and audit
+records may also be stored in databases or structured files for documentation, performance
+evaluation, and reporting. This module supports system validation, auditing, and analysis,
+ensuring that the overall pipeline remains transparent, measurable, and accountable.
+
+11
+
+6. REFERENCES
+[1] Kafka-based Intrusion Detection System, Grenze International Journal of Engineering and
+Technology, vol. 10, no. 2, 2024. Available: https://thegrenze.com/pages/servej.php?
+fn=585_1.pdf&name=Kafkabased+Intrusion+Detection+System&id=2826&association=GRENZE&journal=GIJET&year
+=2024&volume=10&issue=2
+[2] Performance Evaluation of Intrusion Detection Streaming Transactions Using Apache
+Kafka and Spark Streaming. Available:
+https://www.researchgate.net/publication/337790709_Performance_Evaluation_of_Intrusion_
+Detection_Streaming_Transactions_Using_Apache_Kafka_and_Spark_Streaming
+[3] Distributed Intrusion Detection System Using Kafka and Spark Streaming, IEEE Xplore,
+2024. Available: https://ieeexplore.ieee.org/document/10961691
+[4] arXiv preprint, 2021. Available: https://arxiv.org/pdf/2107.12621
+[5] J. Kalingalwar, National College of Ireland Thesis. Available:
+https://norma.ncirl.ie/4249/1/jeevantikalingalwar.pdf
+[6] arXiv preprint, 2021. Available: https://arxiv.org/pdf/2109.11821
+[7] Real-Time Data Streaming and Processing, JUIT Institutional Repository. Available:
+http://ir.juit.ac.in:8080/jspui/bitstream/123456789/11419/1/RealTime%20Data%20Streaming%20and%20Processing.pdf
+[8] Proceedings Paper, ScitePress, 2023. Available:
+https://www.scitepress.org/Papers/2023/118859/118859.pdf
+[9] Sensors Research Article. Available: https://sensors.myu-group.co.jp/sm_pdf/SM1544.pdf
+[10] Information Journal Article, MDPI, 2025. Available: https://www.mdpi.com/20782489/16/5/365
+[11] IJCRT Research Paper. Available: https://www.ijcrt.org/papers/IJCRT25A2011.pdf
+[12] IJIST Journal Article. Available:
+https://journal.50sea.com/index.php/IJIST/article/view/651
+[13] A. A. Kumbhar, National College of Ireland Thesis. Available:
+https://norma.ncirl.ie/6528/1/ajayashokkumbhar.pdf
+[14] JOWUA Conference Paper, 2025. Available:
+https://jowua.com/wp-content/uploads/2025/12/2025.I4.037.pdf
+[15] IJSATE Research Article, 2025. Available:
+https://ijsate.com/wp-content/uploads/2025/11/V2I12P02_IJSATE1225002.pdf
+
+12
+
+

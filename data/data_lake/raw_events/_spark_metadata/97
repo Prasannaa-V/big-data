@@ -1,0 +1,4 @@
+v1
+{"path":"file:///opt/spark-app/data/data_lake/raw_events/part-00000-9c24ce01-7f3c-4eb3-b535-756efdd3e86f-c000.snappy.parquet","size":7799,"isDir":false,"modificationTime":1775720072646,"blockReplication":1,"blockSize":33554432,"action":"add"}
+{"path":"file:///opt/spark-app/data/data_lake/raw_events/part-00001-608c247e-55a8-4ccb-9584-0fff30573fed-c000.snappy.parquet","size":7297,"isDir":false,"modificationTime":1775720073190,"blockReplication":1,"blockSize":33554432,"action":"add"}
+{"path":"file:///opt/spark-app/data/data_lake/raw_events/part-00002-829fc9a6-ea90-435b-b3f1-d9efd5a8103a-c000.snappy.parquet","size":8792,"isDir":false,"modificationTime":1775720073637,"blockReplication":1,"blockSize":33554432,"action":"add"}

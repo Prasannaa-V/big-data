@@ -1,0 +1,4 @@
+v1
+{"path":"file:///home/prasannaa/Projects/big%20data/data/data_lake/raw_events/part-00000-8a5061da-051a-4e74-be0f-e41a447c58fa-c000.snappy.parquet","size":6097,"isDir":false,"modificationTime":1775716522431,"blockReplication":1,"blockSize":33554432,"action":"add"}
+{"path":"file:///home/prasannaa/Projects/big%20data/data/data_lake/raw_events/part-00001-cfd29488-43c1-4ee2-b03d-b35851039ab6-c000.snappy.parquet","size":5288,"isDir":false,"modificationTime":1775716522402,"blockReplication":1,"blockSize":33554432,"action":"add"}
+{"path":"file:///home/prasannaa/Projects/big%20data/data/data_lake/raw_events/part-00002-8b3a06a0-837f-453b-a5ee-27847d402b31-c000.snappy.parquet","size":5128,"isDir":false,"modificationTime":1775716522541,"blockReplication":1,"blockSize":33554432,"action":"add"}
