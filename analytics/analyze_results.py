@@ -76,6 +76,7 @@ MODE_COLORS = {
     "adaptive_threshold": "#FF8800",
     "anomaly_zscore": "#44AAFF",
     "isolation_forest": "#CC44FF",
+    "supervised_model": "#AA66FF",
 }
 DECISION_COLORS = {
     "auto_mitigate": "#00FF88",
@@ -204,7 +205,10 @@ def analyze_alerts(alerts: list[dict]) -> dict:
         attack_types[a.get("attack_type", "unknown")] += 1
         severities[a.get("severity", "unknown")] += 1
         ips[a.get("src_ip", "unknown")] += 1
-        detection_modes[a.get("detection_mode", "unknown")] += 1
+        detection_mode = a.get("detection_mode", "unknown")
+        if detection_mode == "ml_anomaly":
+            detection_mode = "supervised_model"
+        detection_modes[detection_mode] += 1
         mitigation_decisions[a.get("mitigation_decision", "unknown")] += 1
 
         cs = a.get("confidence_score")
@@ -486,6 +490,8 @@ def plot_detection_mode_comparison(alert_stats: dict):
     fig.suptitle("Detection Mode Comparison", fontsize=16, fontweight="bold", color="#00ff88")
 
     modes = alert_stats.get("detection_modes", {})
+    ordered_modes = ["static_threshold", "adaptive_threshold", "anomaly_zscore", "isolation_forest", "supervised_model"]
+    modes = {mode: int(modes.get(mode, 0)) for mode in ordered_modes}
     if modes:
         names = list(modes.keys())
         values = list(modes.values())
@@ -666,6 +672,8 @@ def main():
     print(f"  Events from Kafka       : {len(events)}")
     alerts = consume_topic("alerts", timeout_ms=8000)
     print(f"  Alerts from Kafka       : {len(alerts)}")
+    supervised_predictions = consume_topic("supervised_predictions", timeout_ms=8000)
+    print(f"  Supervised predictions   : {len(supervised_predictions)}")
     audit_log = load_jsonl(os.path.join(DATA_DIR, "audit_log.jsonl"))
     print(f"  Audit log entries       : {len(audit_log)}")
     blocklist = load_json(os.path.join(DATA_DIR, "blocklist.json"))
@@ -683,6 +691,15 @@ def main():
     print("\n[2/4] Analyzing data...")
     event_stats = analyze_events(events)
     alert_stats = analyze_alerts(alerts)
+    if supervised_predictions:
+        supervised_modes = Counter()
+        for record in supervised_predictions:
+            mode = record.get("detection_mode", "supervised_model")
+            if mode == "ml_anomaly":
+                mode = "supervised_model"
+            supervised_modes[mode] += 1
+        for mode, count in supervised_modes.items():
+            alert_stats["detection_modes"][mode] = alert_stats["detection_modes"].get(mode, 0) + count
     mitig_stats = analyze_mitigations(audit_log, blocklist, rate_limits)
 
     print("\n[3/4] Generating visualizations...")

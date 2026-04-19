@@ -203,7 +203,7 @@ def api_stats():
 
     audit_count = 0
     executed_mitigations = 0
-    hitl_dismissals = 0
+    hitl_dismissals_audit = 0
     try:
         with open(AUDIT_LOG_FILE) as f:
             for line in f:
@@ -217,7 +217,7 @@ def api_stats():
                     continue
 
                 if entry.get("action") == "hitl_dismissed":
-                    hitl_dismissals += 1
+                    hitl_dismissals_audit += 1
                     continue
 
                 if entry.get("status") == "executed" or int(entry.get("actions_count", 0) or 0) > 0:
@@ -245,7 +245,9 @@ def api_stats():
         "mitigations_in_buffer": len(mitigation_buffer),
         "unique_alert_incidents": unique_alert_incidents,
         "executed_mitigations": executed_mitigations,
-        "hitl_dismissals": hitl_dismissals,
+        # Audit-derived lifetime dismissals (can span restarts and differ from
+        # in-memory session counters below).
+        "audit_hitl_dismissals": hitl_dismissals_audit,
         "ips_blocked": blocklist_count,
         "rate_limits_active": rate_limit_count,
         "audit_log_entries": audit_count,

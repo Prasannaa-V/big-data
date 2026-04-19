@@ -405,13 +405,19 @@ def _publish_supervised_records(records) -> None:
             except (json.JSONDecodeError, TypeError):
                 continue
 
-            producer.send("alerts", key=key, value=payload)
+            producer.send("supervised_predictions", key=key, value=payload)
+
+            if payload.get("is_attack", False):
+                alert_payload = dict(payload)
+                alert_payload["record_type"] = "alert"
+                producer.send("alerts", key=key, value=alert_payload)
 
             decision = payload.get("mitigation_decision", "log_only")
-            if decision == "auto_mitigate":
-                producer.send("mitigation_actions", key=key, value=payload)
-            elif decision == "hitl_review" and HITL_CONFIG.get("enabled", True):
-                producer.send("hitl_review", key=key, value=payload)
+            if payload.get("is_attack", False):
+                if decision == "auto_mitigate":
+                    producer.send("mitigation_actions", key=key, value=payload)
+                elif decision == "hitl_review" and HITL_CONFIG.get("enabled", True):
+                    producer.send("hitl_review", key=key, value=payload)
         producer.flush()
     finally:
         producer.close()

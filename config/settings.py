@@ -34,6 +34,11 @@ KAFKA_TOPICS = {
         "partitions": 1,
         "replication_factor": 1,
     },
+    "supervised_predictions": {
+        "name": "supervised_predictions",
+        "partitions": 2,
+        "replication_factor": 1,
+    },
 }
 
 # --- Detection Thresholds ---

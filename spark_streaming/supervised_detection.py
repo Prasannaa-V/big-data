@@ -116,16 +116,16 @@ def score_batch(batch_df: DataFrame) -> list[dict[str, str]]:
         label_text = str(predicted_label)
         severity = SEVERITY_BY_LABEL.get(predicted_label, SEVERITY_BY_LABEL.get(label_text.lower(), "HIGH"))
         normalized_label = label_text.lower()
-
-        if normalized_label in ("normal", "benign", "0") or severity == "LOW":
-            continue
+        is_attack = normalized_label not in ("normal", "benign", "0") and severity != "LOW"
 
         confidence_score = round(float(confidence) * 100.0, 2)
         auto_threshold = float(CONFIDENCE_SCORING.get("auto_mitigate_threshold", 55))
         hitl_threshold = float(CONFIDENCE_SCORING.get("hitl_review_threshold", 40))
         hitl_enabled = bool(HITL_CONFIG.get("enabled", True))
 
-        if confidence_score >= auto_threshold:
+        if not is_attack:
+            mitigation_decision = "log_only"
+        elif confidence_score >= auto_threshold:
             mitigation_decision = "auto_mitigate"
         elif confidence_score >= hitl_threshold and hitl_enabled:
             mitigation_decision = "hitl_review"
@@ -135,7 +135,8 @@ def score_batch(batch_df: DataFrame) -> list[dict[str, str]]:
             mitigation_decision = "log_only"
 
         payload = {
-            "record_type": "alert",
+            "record_type": "supervised_prediction",
+            "is_attack": is_attack,
             "alert_time": datetime.now(timezone.utc).isoformat(),
             "src_ip": row.get("src_ip", "unknown"),
             "attack_type": normalized_label,
